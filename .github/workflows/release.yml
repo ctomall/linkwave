@@ -1,52 +1,47 @@
-name: Release APK
+name: release
 
 on:
   push:
-    tags: ["v*"]
+    tags:
+      - "v*"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,x86_64-linux-android
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
 
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
-      - name: Build Rust protocol bridge
+      - name: Build Rust bridge
         working-directory: bridge
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
-        run: |
-          cargo ndk -t arm64-v8a -t x86_64 -o ../app/src/main/jniLibs build --release
+        run: cargo ndk -t arm64-v8a -t x86_64 -o ../app/src/main/jniLibs build --release
 
-      - name: Decode signing keystore
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      - name: Restore keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/linkwave.jks"
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/linkwave.jks"; fi
 
       - name: Build release APK
         env:
-          LINKWAVE_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' && format('{0}/linkwave.jks', runner.temp) || '' }}
+          LINKWAVE_KEYSTORE: ${{ runner.temp }}/linkwave.jks
           LINKWAVE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           LINKWAVE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           LINKWAVE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -56,18 +51,14 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease --no-daemon
 
-      - name: Collect artifact
+      - name: Stage artifact
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/linkwave-${GITHUB_REF_NAME#v}.apk"
 
-      - name: Publish release with APK
+      - name: Publish release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.apk
           generate_release_notes: true
-          body: |
-            Linkwave ${{ github.ref_name }}
-
-            安装：下载下方 APK 直接安装；App 内「设置 → 检查更新」会自动比对本仓库的 latest release 并引导升级。
