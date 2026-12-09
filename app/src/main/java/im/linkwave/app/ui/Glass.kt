@@ -54,8 +54,8 @@ fun GlassSurface(
         modifier = modifier
             .shadow(elevation = 16.dp, shape = shape, clip = false, ambientColor = Color(0x2E0B1225), spotColor = Color(0x2E0B1225))
             .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0x4DFFFFFF), Color(0x14FFFFFF))))
             .background(Lw.GlassFill)
-            .background(Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x00FFFFFF))))
             .border(1.dp, Lw.GlassBorder, shape),
         contentAlignment = Alignment.Center,
     ) { content() }
@@ -166,16 +166,16 @@ fun GlassNavBar(
     }
 }
 
-/** 悬浮 Tab Bar */
+/** 悬浮 Tab Bar（叠在内容上，列表行从它底下透出） */
 @Composable
-fun GlassTabBar(selected: Int, onSelect: (Int) -> Unit) {
+fun GlassTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val items = listOf(
         Triple("聊天", Icons.Outlined.ChatBubbleOutline, 0),
         Triple("状态", Icons.Outlined.DonutLarge, 1),
         Triple("通话", Icons.Outlined.Call, 2),
         Triple("设置", Icons.Outlined.Settings, 3),
     )
-    GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    GlassSurface(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,

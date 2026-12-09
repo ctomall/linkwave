@@ -22,9 +22,9 @@ object Lw {
     val Blue = Color(0xFF007AFF)
     val Red = Color(0xFFC9342D)
 
-    val GlassFill = Color(0x8FFFFFFF)      // 56% 白
-    val GlassBorder = Color(0x8CFFFFFF)    // 55% 白描边
-    val GlassHighlight = Color(0xE6FFFFFF) // 顶部内高光
+    val GlassFill = Color(0x3DFFFFFF)      // ~24% 白：真正的通透，背后内容可透出
+    val GlassBorder = Color(0x66FFFFFF)    // 40% 白描边
+    val GlassHighlight = Color(0x66FFFFFF) // 顶部内高光
 
     val RadiusPill = 26
     val RadiusCard = 20

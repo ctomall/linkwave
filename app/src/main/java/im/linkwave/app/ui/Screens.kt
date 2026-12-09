@@ -73,25 +73,29 @@ fun ScreenScaffold(
     trailing: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding()) {
-        if (big) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.displayLarge,
-                    color = Lw.Label,
-                    modifier = Modifier.weight(1f),
-                )
-                trailing()
+    Box(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding()) {
+        Column(Modifier.fillMaxSize()) {
+            if (big) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.displayLarge,
+                        color = Lw.Label,
+                        modifier = Modifier.weight(1f),
+                    )
+                    trailing()
+                }
+            } else {
+                GlassNavBar(title = title, onBack = onBack) { trailing() }
             }
-        } else {
-            GlassNavBar(title = title, onBack = onBack) { trailing() }
+            Box(Modifier.weight(1f)) { content() }
         }
-        Box(Modifier.weight(1f)) { content() }
-        if (tabIndex != null) GlassTabBar(selected = tabIndex, onSelect = onTab)
+        if (tabIndex != null) {
+            GlassTabBar(selected = tabIndex, onSelect = onTab, modifier = Modifier.align(Alignment.BottomCenter))
+        }
     }
 }
 
@@ -455,7 +459,7 @@ fun ChatDetailScreen(onBack: () -> Unit, onAiTranslate: () -> Unit, onAiRewrite:
                 GlassIconButton(Icons.Outlined.AutoAwesome, "改写", onAiRewrite)
             }
         }
-        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text(
                     "今天 09:16", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary,
@@ -525,7 +529,7 @@ private fun BubbleRow(m: im.linkwave.app.data.Message) {
 @Composable
 fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
     ScreenScaffold(title = "通话", tabIndex = tab, onTab = onTab) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -583,7 +587,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
 @Composable
 fun StatusScreen(tab: Int, onTab: (Int) -> Unit) {
     ScreenScaffold(title = "状态", tabIndex = tab, onTab = onTab) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -638,7 +642,7 @@ fun SettingsScreen(
     version: String,
 ) {
     ScreenScaffold(title = "设置", tabIndex = tab, onTab = onTab) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -703,7 +707,7 @@ fun DevicesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "已连接的设备", big = false, onBack = onBack)
-        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -749,7 +753,7 @@ fun ContactScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "联系人资料", big = false, onBack = onBack)
-        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(18.dp))
