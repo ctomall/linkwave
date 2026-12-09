@@ -58,18 +58,24 @@ OTA_REPO=仓库名
 
 ## 协议桥现状（重要）
 
-`bridge` 目前实现的是**模拟协议**：配对、发消息、事件轮询都是本地状态机，用于 UI 走查与 CI。
-接入真实 WhatsApp 多设备协议需要：
+默认使用**已移植的 wupp-replica 协议桥**：
 
-1. 在 `bridge/Cargo.toml` 增加协议库的 git 依赖并打开 `wa` feature；
-2. 实现 `protocol_wa.rs` 里的 `pair_start / pair_code / send_text / poll_events`；
-3. 在 Android 侧把 `WaBridge` 的调用接到配对页与会话页（当前 UI 走的是 mock 数据）。
+| 部分 | 位置 |
+|---|---|
+| Rust 引擎（whatsapp-rust + JNI，crate `whatsbridge_rs`） | `bridge-wupp/`，编译产物 `app/src/main/jniLibs/<abi>/libwhatsbridge_rs.so` |
+| Kotlin JNI 门面 | `app/src/main/java/com/wa/bridge/whatsbridge/`（`Whatsbridge` / `NativeBridgeCallback`） |
+| 应用侧接入 | `im.linkwave.app.bridge.WaSession`（事件 → StateFlow）→ 扫码页渲染 QR |
+| 自研轻量桥（模拟实现，保留） | `bridge/`（`linkwave_bridge.so`，`WaBridge` 在缺 .so 时降级） |
 
-⚠️ 合规提醒：使用非官方客户端连接 WhatsApp 违反其服务条款，可能导致账号封禁。
-商用请走 WhatsApp Business Platform（Cloud API）官方通道。
+事件约定：原生泵线程回调 `onJsonEvent(type, json)`；二维码为 `type = "QR"`，`{"code": "<payload>"}`，
+由 `WaSession` 转交给扫码页用 ZXing 渲染。
+
+> ⚠️ 合规提醒：使用非官方客户端连接 WhatsApp 违反其服务条款，可能导致账号封禁。
+> 实测：`whatsbridge_rs` 在模拟器内可正常加载并进入连接流程，但模拟器网络访问
+> `web.whatsapp.com` 超时，真机联网后才能走完扫码配对。
 
 ## 已验证
 
-- `:app:assembleDebug` / `:app:assembleRelease` 均通过
-- `cargo ndk` 产出 `arm64-v8a` 与 `x86_64` 两个 `.so`，已打进 APK（`lib/*/liblinkwave_bridge.so`）
-- `apksigner verify` 通过，证书 `CN=Linkwave`
+- `:app:assembleRelease` 通过；APK 内含 `libwhatsbridge_rs.so`（arm64-v8a 15.8 MB / x86_64 18.2 MB）
+- 模拟器安装启动，`logcat` 可见 `whatsbridge_rs::runtime` 日志
+- GitHub Actions 出包成功并自动发布 Release（v1.1.0）
