@@ -1,0 +1,223 @@
+package im.linkwave.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.DonutLarge
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+
+/**
+ * Liquid Glass 面板。
+ * Android 没有 iOS 的 backdrop-filter：这里用「半透明白 + 1dp 镜面描边 + 顶部内高光 + 投影」近似，
+ * 内容滚到面板下方时仍可透出，符合 HIG「控件层浮在内容之上」。
+ */
+@Composable
+fun GlassSurface(
+    modifier: Modifier = Modifier,
+    radiusDp: Int = Lw.RadiusPill,
+    content: @Composable () -> Unit,
+) {
+    val shape = RoundedCornerShape(radiusDp.dp)
+    Box(
+        modifier = modifier
+            .shadow(elevation = 16.dp, shape = shape, clip = false, ambientColor = Color(0x2E0B1225), spotColor = Color(0x2E0B1225))
+            .clip(shape)
+            .background(Lw.GlassFill)
+            .background(Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x00FFFFFF))))
+            .border(1.dp, Lw.GlassBorder, shape),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+fun GlassIconButton(icon: ImageVector, label: String? = null, onClick: () -> Unit = {}) {
+    GlassSurface(modifier = Modifier.size(44.dp), radiusDp = 22) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = Lw.Label,
+            modifier = Modifier.size(20.dp).clickable { onClick() },
+        )
+    }
+}
+
+@Composable
+fun GlassPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
+    GlassSurface(modifier = modifier) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = Lw.Label,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp).clickable { onClick() },
+        )
+    }
+}
+
+@Composable
+fun PrimaryPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .shadow(10.dp, RoundedCornerShape(Lw.RadiusPill.dp))
+            .clip(RoundedCornerShape(Lw.RadiusPill.dp))
+            .background(Lw.Blue)
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp, vertical = 13.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+fun Avatar(name: String, size: Int = 44) {
+    Box(
+        modifier = Modifier
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(listOf(Color(0xFFE7E7EC), Color(0xFFD5D5DC)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = name.takeLast(1),
+            color = Color(0xFF2B2B31),
+            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+/** 悬浮导航胶囊 */
+@Composable
+fun GlassNavBar(
+    title: String,
+    big: Boolean = true,
+    onBack: (() -> Unit)? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
+    GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) {
+                Icon(
+                    imageVector = Icons.Filled.ChevronLeft,
+                    contentDescription = "返回",
+                    tint = Lw.Blue,
+                    modifier = Modifier.size(28.dp).clickable { onBack() },
+                )
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text = title,
+                style = if (big) MaterialTheme.typography.displayLarge else MaterialTheme.typography.titleMedium,
+                color = Lw.Label,
+                modifier = Modifier.weight(1f),
+            )
+            trailing()
+        }
+    }
+}
+
+/** 悬浮 Tab Bar */
+@Composable
+fun GlassTabBar(selected: Int, onSelect: (Int) -> Unit) {
+    val items = listOf(
+        Triple("聊天", Icons.Outlined.ChatBubbleOutline, 0),
+        Triple("状态", Icons.Outlined.DonutLarge, 1),
+        Triple("通话", Icons.Outlined.Call, 2),
+        Triple("设置", Icons.Outlined.Settings, 3),
+    )
+    GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEach { (label, icon, index) ->
+                val active = index == selected
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { onSelect(index) }
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = if (active) Lw.Blue else Lw.Secondary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (active) Lw.Blue else Lw.Secondary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 不透明白卡（内容层） */
+@Composable
+fun ContentCard(
+    modifier: Modifier = Modifier,
+    radiusDp: Int = Lw.RadiusCard,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(radiusDp.dp))
+            .background(Lw.Card)
+            .padding(16.dp),
+    ) { content() }
+}
+
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = Lw.Secondary,
+        modifier = modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+fun Hairline() {
+    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x14000000)))
+}

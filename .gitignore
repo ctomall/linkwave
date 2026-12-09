@@ -1,0 +1,22 @@
+# 本地签名密钥（不要提交）
+*.jks
+*.keystore
+local.properties
+
+# 构建产物
+dist/
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Rust
+bridge/target/
+bridge/Cargo.lock
+
+# IDE
+.idea/
+*.iml
+.DS_Store
