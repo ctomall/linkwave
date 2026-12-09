@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+env:
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,13 +28,19 @@ jobs:
         with:
           targets: aarch64-linux-android,x86_64-linux-android
 
-      - uses: android-actions/setup-android@v3
+      - name: Install Android platform 36 + build-tools
+        run: |
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" > /dev/null
 
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
       - name: Build Rust bridge
         working-directory: bridge
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/29.0.14206865
         run: cargo ndk -t arm64-v8a -t x86_64 -o ../app/src/main/jniLibs build --release
 
       - name: Restore keystore
