@@ -407,8 +407,9 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Column(
+            Box(
                 Modifier
+                    .weight(1f)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
                     .background(Lw.Card),
