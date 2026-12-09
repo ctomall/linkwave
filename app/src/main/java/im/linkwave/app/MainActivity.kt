@@ -61,6 +61,8 @@ enum class Route { Welcome, Scan, PairCode, Pairing, PairSuccess, Chats, ChatDet
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        im.linkwave.app.bridge.WaBridge.init(applicationContext)
+        im.linkwave.app.bridge.WaSession.start(applicationContext)
         enableEdgeToEdge()
         setContent {
             LinkwaveTheme { LinkwaveApp() }

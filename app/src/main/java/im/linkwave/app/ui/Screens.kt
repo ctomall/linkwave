@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -135,6 +137,11 @@ private fun FeatureCard(title: String, body: String, icon: ImageVector) {
 
 @Composable
 fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
+    val qrState by im.linkwave.app.bridge.WaSession.qr.collectAsState()
+    val statusState by im.linkwave.app.bridge.WaSession.state.collectAsState()
+    val payload = qrState
+    val status = if (payload != null) "用手机 WhatsApp「关联设备」扫描此二维码" else statusState
+
     Column(Modifier.fillMaxSize().background(Color(0xFF0A0A0C))) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "扫码配对", big = false, onBack = onBack) {
@@ -146,11 +153,31 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
                 .border(3.dp, Color.White, RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Filled.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(96.dp))
-                Text("将电脑上的二维码放入框内", color = Color.White, style = MaterialTheme.typography.bodySmall)
+            val qr = payload
+            if (qr != null) {
+                val bmp = remember(qr) { im.linkwave.app.ui.qrBitmap(qr, 200) }
+                if (bmp != null) {
+                    androidx.compose.foundation.Image(
+                        bitmap = bmp,
+                        contentDescription = "配对二维码",
+                        modifier = Modifier.size(200.dp).background(Color.White).padding(8.dp),
+                    )
+                }
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Filled.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(96.dp))
+                    Text(status, color = Color.White, style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            status,
+            color = Color.White.copy(0.9f),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GlassPill("我的二维码", {}, Modifier.weight(1f))
@@ -158,6 +185,25 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
     }
+}
+
+/** 把二维码 payload 渲染成位图（ZXing） */
+fun qrBitmap(payload: String, size: Int): androidx.compose.ui.graphics.ImageBitmap? = try {
+    val hints = mapOf(
+        com.google.zxing.EncodeHintType.MARGIN to 1,
+        com.google.zxing.EncodeHintType.CHARACTER_SET to "UTF-8",
+    )
+    val matrix = com.google.zxing.qrcode.QRCodeWriter()
+        .encode(payload, com.google.zxing.BarcodeFormat.QR_CODE, size, size, hints)
+    val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    for (x in 0 until size) {
+        for (y in 0 until size) {
+            bmp.setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+        }
+    }
+    bmp.asImageBitmap()
+} catch (t: Throwable) {
+    null
 }
 
 /* ---------------- 3 配对码 ---------------- */
