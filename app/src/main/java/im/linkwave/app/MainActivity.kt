@@ -65,7 +65,11 @@ class MainActivity : ComponentActivity() {
         im.linkwave.app.bridge.WaSession.start(applicationContext)
         enableEdgeToEdge()
         setContent {
-            LinkwaveTheme { LinkwaveApp() }
+            // 调试入口：adb shell am start -n im.linkwave.app/.MainActivity --es route chats --ei tab 1
+            val routeArg = intent?.getStringExtra("route")
+            val tabArg = intent?.getIntExtra("tab", 0) ?: 0
+            val start = runCatching { Route.valueOf(routeArg ?: "Welcome") }.getOrDefault(Route.Welcome)
+            LinkwaveTheme { LinkwaveApp(start, tabArg) }
         }
     }
 }
@@ -77,12 +81,12 @@ private data class UpdateUi(
 )
 
 @Composable
-private fun LinkwaveApp() {
+private fun LinkwaveApp(startRoute: Route = Route.Welcome, startTab: Int = 0) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var route by remember { mutableStateOf(Route.Welcome) }
-    var tab by remember { mutableStateOf(0) }
+    var route by remember { mutableStateOf(startRoute) }
+    var tab by remember { mutableStateOf(startTab) }
     var update by remember { mutableStateOf(UpdateUi()) }
     var autoChecked by remember { mutableStateOf(false) }
 

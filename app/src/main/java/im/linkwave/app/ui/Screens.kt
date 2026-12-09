@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +30,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -69,9 +73,23 @@ fun ScreenScaffold(
     trailing: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
-        Spacer(Modifier.height(36.dp))
-        GlassNavBar(title = title, big = big, onBack = onBack) { trailing() }
+    Column(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding()) {
+        if (big) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.displayLarge,
+                    color = Lw.Label,
+                    modifier = Modifier.weight(1f),
+                )
+                trailing()
+            }
+        } else {
+            GlassNavBar(title = title, onBack = onBack) { trailing() }
+        }
         Box(Modifier.weight(1f)) { content() }
         if (tabIndex != null) GlassTabBar(selected = tabIndex, onSelect = onTab)
     }
@@ -379,39 +397,46 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
             Spacer(Modifier.height(8.dp))
             GlassSurface(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("搜索", style = MaterialTheme.typography.bodyMedium, color = Lw.Secondary)
+                    Icon(Icons.Filled.Search, null, tint = Lw.Secondary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("搜索对话、联系人或关键字", style = MaterialTheme.typography.bodyLarge, color = Lw.Secondary)
                 }
             }
             Spacer(Modifier.height(10.dp))
-            LazyColumn(Modifier.fillMaxWidth()) {
-                items(Mock.chats) { row ->
-                    Row(
-                        Modifier.fillMaxWidth().background(Lw.Card).clickable { onOpenChat() }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Avatar(row.name)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(row.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label, modifier = Modifier.weight(1f))
-                                Text(row.time, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
-                            }
-                            Spacer(Modifier.height(3.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(row.preview, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary, modifier = Modifier.weight(1f))
-                                if (row.unread > 0) {
-                                    Box(
-                                        Modifier.size(18.dp).clip(CircleShape).background(Lw.Blue),
-                                        contentAlignment = Alignment.Center,
-                                    ) { Text(row.unread.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall) }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Lw.Card),
+            ) {
+                LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
+                    items(Mock.chats) { row ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onOpenChat() }
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Avatar(row.name, 40)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(row.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label, modifier = Modifier.weight(1f))
+                                    Text(row.time, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                                }
+                                Spacer(Modifier.height(3.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(row.preview, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary, modifier = Modifier.weight(1f))
+                                    if (row.unread > 0) {
+                                        Box(
+                                            Modifier.padding(start = 8.dp).size(18.dp).clip(CircleShape).background(Lw.Blue),
+                                            contentAlignment = Alignment.Center,
+                                        ) { Text(row.unread.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall) }
+                                    }
                                 }
                             }
                         }
+                        Hairline()
                     }
-                    Hairline()
                 }
             }
         }
@@ -430,7 +455,7 @@ fun ChatDetailScreen(onBack: () -> Unit, onAiTranslate: () -> Unit, onAiRewrite:
                 GlassIconButton(Icons.Outlined.AutoAwesome, "改写", onAiRewrite)
             }
         }
-        LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text(
                     "今天 09:16", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary,
@@ -464,7 +489,7 @@ private fun BubbleRow(m: im.linkwave.app.data.Message) {
                 .clip(RoundedCornerShape(18.dp))
                 .background(if (m.mine) Lw.Blue else Lw.Card)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
-                .fillMaxWidth(0.78f),
+                .widthIn(max = 310.dp),
         ) {
             when {
                 m.voice != null -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -500,7 +525,7 @@ private fun BubbleRow(m: im.linkwave.app.data.Message) {
 @Composable
 fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
     ScreenScaffold(title = "通话", tabIndex = tab, onTab = onTab) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -515,7 +540,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("静音", "扬声器", "视频").forEach { GlassPill(it, {}, Modifier.weight(1f)) }
+                            listOf("静音", "免提", "视频").forEach { SecondaryPill(it, {}, Modifier.weight(1f)) }
                             Box(
                                 Modifier.weight(1f).clip(RoundedCornerShape(Lw.RadiusPill.dp)).background(Lw.Red).padding(vertical = 12.dp),
                                 contentAlignment = Alignment.Center,
@@ -525,17 +550,29 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
                 }
                 SectionLabel("今天")
             }
-            items(Mock.calls) { c ->
-                Row(Modifier.fillMaxWidth().background(Lw.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(c.name)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(c.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label)
-                        Text(c.kind, style = MaterialTheme.typography.bodySmall, color = if (c.missed) Lw.Red else Lw.Secondary)
+            item {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Lw.Card),
+                ) {
+                    Mock.calls.forEach { c ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Avatar(c.name, 40)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(c.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label)
+                                Text(c.kind, style = MaterialTheme.typography.bodySmall, color = if (c.missed) Lw.Red else Lw.Secondary)
+                            }
+                            Text(c.time, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                        }
+                        Hairline()
                     }
-                    Text(c.time, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
                 }
-                Hairline()
             }
         }
     }
@@ -546,7 +583,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
 @Composable
 fun StatusScreen(tab: Int, onTab: (Int) -> Unit) {
     ScreenScaffold(title = "状态", tabIndex = tab, onTab = onTab) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -561,21 +598,30 @@ fun StatusScreen(tab: Int, onTab: (Int) -> Unit) {
                 }
                 SectionLabel("最近更新")
             }
-            items(Mock.statuses) { s ->
-                Row(Modifier.fillMaxWidth().background(Lw.Card).padding(horizontal = 14.dp, vertical = 12.dp)) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).border(2.dp, Lw.Blue, CircleShape), contentAlignment = Alignment.Center) {
-                        Avatar(s.name, 40)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Row {
-                            Text(s.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label, modifier = Modifier.weight(1f))
-                            Text(s.ago, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+            item {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Lw.Card),
+                ) {
+                    Mock.statuses.forEach { s ->
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Box(Modifier.size(44.dp).clip(CircleShape).border(2.dp, Lw.Blue, CircleShape), contentAlignment = Alignment.Center) {
+                                Avatar(s.name, 36)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Row {
+                                    Text(s.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label, modifier = Modifier.weight(1f))
+                                    Text(s.ago, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                                }
+                                Text(s.text, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                            }
                         }
-                        Text(s.text, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                        Hairline()
                     }
                 }
-                Hairline()
             }
         }
     }
@@ -592,7 +638,7 @@ fun SettingsScreen(
     version: String,
 ) {
     ScreenScaffold(title = "设置", tabIndex = tab, onTab = onTab) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -639,7 +685,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingRow(title: String, value: String?, icon: ImageVector, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 13.dp),
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = Lw.Blue, modifier = Modifier.size(20.dp))
@@ -657,7 +703,7 @@ fun DevicesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "已连接的设备", big = false, onBack = onBack)
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -703,7 +749,7 @@ fun ContactScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "联系人资料", big = false, onBack = onBack)
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(18.dp))

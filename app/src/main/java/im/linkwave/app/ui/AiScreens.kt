@@ -46,9 +46,7 @@ import androidx.compose.ui.unit.dp
 fun AiAssistantScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
-        GlassNavBar(title = "Linkwave AI 助手", big = false, onBack = onBack) {
-            Icon(Icons.Outlined.Close, "关闭", tint = Lw.Label, modifier = Modifier.size(20.dp).clickable { onBack() })
-        }
+        GlassNavBar(title = "Linkwave AI 助手", big = false, onBack = onBack)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -83,7 +81,7 @@ fun AiAssistantScreen(onBack: () -> Unit) {
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("总结对话", "起草回复", "搜索记录").forEach { GlassPill(it, {}, Modifier.weight(1f)) }
+                    listOf("总结对话", "起草回复", "搜索记录").forEach { SecondaryPill(it, {}, Modifier.weight(1f)) }
                 }
             }
             item { Spacer(Modifier.height(8.dp)) }

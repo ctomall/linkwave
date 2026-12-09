@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -99,6 +100,21 @@ fun PrimaryPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Mod
     }
 }
 
+/** 卡片内部的次级按钮：浅灰实底（玻璃放在白卡上会看不见，这是 HIG 说的"玻璃只给浮动层"） */
+@Composable
+fun SecondaryPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(Lw.RadiusPill.dp))
+            .background(Lw.Surface2)
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = MaterialTheme.typography.titleMedium, color = Lw.Label, textAlign = TextAlign.Center)
+    }
+}
+
 @Composable
 fun Avatar(name: String, size: Int = 44) {
     Box(
@@ -109,7 +125,7 @@ fun Avatar(name: String, size: Int = 44) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = name.takeLast(1),
+            text = name.take(1),
             color = Color(0xFF2B2B31),
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleMedium,
@@ -117,7 +133,7 @@ fun Avatar(name: String, size: Int = 44) {
     }
 }
 
-/** 悬浮导航胶囊 */
+/** 悬浮导航胶囊（紧凑 17pt，大标题由页面自己在外面渲染，符合 iOS 26 层级） */
 @Composable
 fun GlassNavBar(
     title: String,
@@ -127,7 +143,7 @@ fun GlassNavBar(
 ) {
     GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
@@ -141,7 +157,7 @@ fun GlassNavBar(
             }
             Text(
                 text = title,
-                style = if (big) MaterialTheme.typography.displayLarge else MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = Lw.Label,
                 modifier = Modifier.weight(1f),
             )
