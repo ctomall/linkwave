@@ -33,6 +33,7 @@ data class LwPalette(
     val glassStrokeTop: Color,
     val glassStrokeBottom: Color,
     val scrimTop: Color,
+    val glassShadow: Color,
 )
 
 val LightLwPalette = LwPalette(
@@ -48,11 +49,12 @@ val LightLwPalette = LwPalette(
     blueBubble = Color(0xFF0071E3),
     iconTint = Color(0xFF6A6E76),
     divider = Color(0x14000000),
-    glassTop = Color(0x2EFFFFFF),
-    glassBottom = Color(0x0DFFFFFF),
-    glassStrokeTop = Color(0xB3FFFFFF),
-    glassStrokeBottom = Color(0x24FFFFFF),
+    glassTop = Color(0xA6F8F8FB),
+    glassBottom = Color(0x80F3F3F8),
+    glassStrokeTop = Color(0xCCFFFFFF),
+    glassStrokeBottom = Color(0x2B000000),
     scrimTop = Color(0xCCFFFFFF),
+    glassShadow = Color(0x140B1225),
 )
 
 val DarkLwPalette = LwPalette(
@@ -67,12 +69,13 @@ val DarkLwPalette = LwPalette(
     red = Color(0xFFFF453A),
     blueBubble = Color(0xFF0B84E8),
     iconTint = Color(0xFF9A9DA3),
-    divider = Color(0x24FFFFFF),
+    divider = Color(0x33FFFFFF),
     glassTop = Color(0x1FFFFFFF),
     glassBottom = Color(0x0AFFFFFF),
     glassStrokeTop = Color(0x59FFFFFF),
     glassStrokeBottom = Color(0x14FFFFFF),
     scrimTop = Color(0x66FFFFFF),
+    glassShadow = Color(0x59000000),
 )
 
 val LocalLwPalette = staticCompositionLocalOf { LightLwPalette }
@@ -99,6 +102,7 @@ object Lw {
     val GlassStrokeTop: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassStrokeTop
     val GlassStrokeBottom: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassStrokeBottom
     val ScrimTop: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.scrimTop
+    val GlassShadow: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassShadow
     val IsDark: Boolean @Composable @ReadOnlyComposable get() = LocalLwPalette.current.isDark
 
     val RadiusPill = 26

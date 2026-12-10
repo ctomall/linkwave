@@ -25,8 +25,8 @@ android {
         applicationId = "im.linkwave.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.7.0"
+        versionCode = 9
+        versionName = "1.8.0"
 
         // GitHub OTA
         buildConfigField("String", "OTA_OWNER", "\"${cfg("OTA_OWNER", "ctomall")}\"")

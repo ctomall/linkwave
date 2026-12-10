@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -55,9 +56,10 @@ fun GlassSurface(
 ) {
     val shape = RoundedCornerShape(radiusDp.dp)
     val scrimColor = Lw.ScrimTop   // 供 draw 阶段使用（draw 作用域内不能读 Composable）
+    val shadowColor = Lw.GlassShadow
     Box(
         modifier = modifier
-            .shadow(14.dp, shape, clip = false, ambientColor = Color(0x330B1225), spotColor = Color(0x330B1225))
+            .shadow(10.dp, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor)
             .clip(shape)
             // 单层渐变：顶部 18% → 底部 5%，不再叠加第二层实色
             .background(Brush.verticalGradient(listOf(Lw.GlassTop, Lw.GlassBottom)))
@@ -170,6 +172,39 @@ fun SecondaryPill(
     }
 }
 
+/** 取景框：四角括号 + 内容（替代单薄的白边框） */
+@Composable
+fun ScanFrame(
+    modifier: Modifier = Modifier,
+    frameSize: androidx.compose.ui.unit.Dp = 240.dp,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
+    androidx.compose.foundation.layout.Box(modifier.size(frameSize), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val stroke = 4.dp.toPx()
+            val arm = 36.dp.toPx()
+            val w = size.width
+            val h = size.height
+            val c = Color.White
+            fun seg(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(
+                color = c,
+                start = Offset(x1, y1),
+                end = Offset(x2, y2),
+                strokeWidth = stroke,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            )
+            // 左上
+            seg(0f, arm, 0f, 0f); seg(0f, 0f, arm, 0f)
+            // 右上
+            seg(w - arm, 0f, w, 0f); seg(w, 0f, w, arm)
+            // 左下
+            seg(0f, h - arm, 0f, h); seg(0f, h, arm, h)
+            // 右下
+            seg(w - arm, h, w, h); seg(w, h, w, h - arm)
+        }
+        content()
+    }
+}
 /** 真实波形（替代 "~~~~" / "▁▃▅▇" 这类字符占位） */
 @Composable
 fun Waveform(
@@ -216,9 +251,11 @@ fun Avatar(name: String, size: Int = 44) {
 fun GlassNavBar(
     title: String,
     big: Boolean = true,
+    dark: Boolean = false,
     onBack: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    val titleColor = if (dark) Color.White else Lw.Label
     GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -232,7 +269,7 @@ fun GlassNavBar(
                     Icon(
                         imageVector = Icons.Outlined.ChevronLeft,
                         contentDescription = "返回",
-                        tint = Lw.Blue,
+                        tint = if (dark) Color.White else Lw.Blue,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -241,7 +278,7 @@ fun GlassNavBar(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Lw.Label,
+                color = titleColor,
                 modifier = Modifier.weight(1f),
             )
             trailing()

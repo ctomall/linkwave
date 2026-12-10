@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -163,6 +164,16 @@ private fun FeatureCard(title: String, body: String, icon: ImageVector) {
 
 @Composable
 fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
+    // 深色页面：状态栏图标临时切浅色，退出时还原
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val activity = view.context as? android.app.Activity
+        val controller = activity?.let { androidx.core.view.WindowCompat.getInsetsController(it.window, view) }
+        val previous = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = false
+        onDispose { if (previous != null) controller?.isAppearanceLightStatusBars = previous }
+    }
+
     val qrState by im.linkwave.app.bridge.WaSession.qr.collectAsState()
     val statusState by im.linkwave.app.bridge.WaSession.state.collectAsState()
     val payload = qrState
@@ -170,15 +181,11 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(Color(0xFF0A0A0C))) {
         Spacer(Modifier.height(36.dp))
-        GlassNavBar(title = "扫码配对", big = false, onBack = onBack) {
-            Icon(Icons.Outlined.QrCodeScanner, "手电筒", tint = Lw.Label, modifier = Modifier.size(22.dp))
+        GlassNavBar(title = "扫码配对", big = false, dark = true, onBack = onBack) {
+            Icon(Icons.Outlined.QrCodeScanner, "手电筒", tint = Color.White, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.weight(1f))
-        Box(
-            Modifier.align(Alignment.CenterHorizontally).size(240.dp)
-                .border(3.dp, Color.White, RoundedCornerShape(18.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
+        ScanFrame(Modifier.align(Alignment.CenterHorizontally)) {
             val qr = payload
             if (qr != null) {
                 val bmpState = remember(qr) { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
@@ -197,19 +204,32 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
                 }
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Outlined.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(96.dp))
-                    Text(status, color = Color.White, style = MaterialTheme.typography.bodySmall)
+                    Icon(Icons.Outlined.QrCodeScanner, null, tint = Color.White.copy(0.55f), modifier = Modifier.size(72.dp))
+                    Spacer(Modifier.height(10.dp))
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "正在向电脑端申请二维码…",
+                        color = Color.White.copy(0.7f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            status,
-            color = Color.White.copy(0.9f),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
+        Spacer(Modifier.height(12.dp))
+        if (payload != null) {
+            Text(
+                status,
+                color = Color.White.copy(0.9f),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+        }
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GlassPill("我的二维码", {}, Modifier.weight(1f))
@@ -735,8 +755,7 @@ private fun SettingRow(title: String, value: String?, icon: ImageVector, onClick
 
 @Composable
 fun DevicesScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
-        Spacer(Modifier.height(36.dp))
+    Column(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding().navigationBarsPadding()) {
         GlassNavBar(title = "已连接的设备", big = false, onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
@@ -756,17 +775,32 @@ fun DevicesScreen(onBack: () -> Unit) {
                 }
                 SectionLabel("设备状态（${Mock.devices.size}/4）")
             }
-            items(Mock.devices) { d ->
-                Row(Modifier.fillMaxWidth().background(Lw.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (d.current) Icons.Outlined.Smartphone else Icons.Outlined.Computer, null, tint = Lw.Blue, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(d.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label)
-                        Text(d.place, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+            item {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(Lw.RadiusCard.dp))
+                        .background(Lw.Card),
+                ) {
+                    Mock.devices.forEachIndexed { index, d ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = LwSize.rowSingle.dp)
+                                .padding(horizontal = 14.dp, vertical = LwSpace.xs.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                if (d.current) Icons.Outlined.Smartphone else Icons.Outlined.Computer,
+                                null, tint = Lw.IconTint, modifier = Modifier.size(22.dp),
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(d.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label)
+                                Text(d.place, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                            }
+                            Text("断开连接", style = MaterialTheme.typography.bodySmall, color = Lw.Red)
+                        }
+                        if (index != Mock.devices.lastIndex) Hairline(startInset = 66, endInset = 16)
                     }
-                    Text("断开连接", style = MaterialTheme.typography.bodySmall, color = Lw.Red)
                 }
-                Hairline(startInset = 66, endInset = 16)
             }
             item {
                 Text(
@@ -781,8 +815,7 @@ fun DevicesScreen(onBack: () -> Unit) {
 
 @Composable
 fun ContactScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
-        Spacer(Modifier.height(36.dp))
+    Column(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding().navigationBarsPadding()) {
         GlassNavBar(title = "联系人资料", big = false, onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
@@ -794,14 +827,14 @@ fun ContactScreen(onBack: () -> Unit) {
                     Text("产品设计师 · 上海", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        listOf("消息", "通话", "视频", "静音").forEach { GlassPill(it, {}, Modifier.weight(1f)) }
+                        listOf("消息", "通话", "视频", "静音").forEach { SecondaryPill(it, {}, Modifier.weight(1f), compact = true) }
                     }
                 }
                 Spacer(Modifier.height(18.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
                     Column {
                         InfoRow("手机号", "+86 138 1234 5678")
-                        Hairline(startInset = 66, endInset = 16)
+                        Hairline(startInset = 16, endInset = 16)
                         InfoRow("Linkwave ID", "linzhixia")
                         Hairline(startInset = 66, endInset = 16)
                         InfoRow("共同群组", "3 个")
