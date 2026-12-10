@@ -3,47 +3,149 @@ package im.linkwave.app.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Liquid Glass 设计 token —— 与 docs/linkwave-spec.md v1.1 对齐 */
-object Lw {
-    val Bg = Color(0xFFF2F2F7)
-    val Card = Color(0xFFFFFFFF)
-    val Surface2 = Color(0xFFE9E9EE)
-    val Label = Color(0xFF0B0B0F)
-    val Secondary = Color(0xFF6A6E76)
-    val Tertiary = Color(0xFF8A8F98)
-    val Blue = Color(0xFF007AFF)
-    val Red = Color(0xFFC9342D)
-    val BlueBubble = Color(0xFF0071E3)
-    val IconTint = Color(0xFF6A6E76)
+/** 一套调色板。浅色/深色各一份，运行时通过 LocalLwPalette 注入。 */
+data class LwPalette(
+    val isDark: Boolean,
+    val bg: Color,
+    val card: Color,
+    val surface2: Color,
+    val label: Color,
+    val secondary: Color,
+    val tertiary: Color,
+    val blue: Color,
+    val red: Color,
+    val blueBubble: Color,
+    val iconTint: Color,
+    val divider: Color,
+    val glassTop: Color,
+    val glassBottom: Color,
+    val glassStrokeTop: Color,
+    val glassStrokeBottom: Color,
+    val scrimTop: Color,
+)
 
-    val GlassFill = Color(0x3DFFFFFF)      // ~24% 白：真正的通透，背后内容可透出
-    val GlassBorder = Color(0x66FFFFFF)    // 40% 白描边
-    val GlassHighlight = Color(0x66FFFFFF) // 顶部内高光
+val LightLwPalette = LwPalette(
+    isDark = false,
+    bg = Color(0xFFF2F2F7),
+    card = Color(0xFFFFFFFF),
+    surface2 = Color(0xFFE9E9EE),
+    label = Color(0xFF0B0B0F),
+    secondary = Color(0xFF6A6E76),
+    tertiary = Color(0xFF8A8F98),
+    blue = Color(0xFF007AFF),
+    red = Color(0xFFC9342D),
+    blueBubble = Color(0xFF0071E3),
+    iconTint = Color(0xFF6A6E76),
+    divider = Color(0x14000000),
+    glassTop = Color(0x2EFFFFFF),
+    glassBottom = Color(0x0DFFFFFF),
+    glassStrokeTop = Color(0xB3FFFFFF),
+    glassStrokeBottom = Color(0x24FFFFFF),
+    scrimTop = Color(0xCCFFFFFF),
+)
+
+val DarkLwPalette = LwPalette(
+    isDark = true,
+    bg = Color(0xFF0B0B0F),
+    card = Color(0xFF1C1C1E),
+    surface2 = Color(0xFF2C2C2E),
+    label = Color(0xFFECEDEE),
+    secondary = Color(0xFF9A9DA3),
+    tertiary = Color(0xFF787C82),
+    blue = Color(0xFF0A84FF),
+    red = Color(0xFFFF453A),
+    blueBubble = Color(0xFF0B84E8),
+    iconTint = Color(0xFF9A9DA3),
+    divider = Color(0x24FFFFFF),
+    glassTop = Color(0x1FFFFFFF),
+    glassBottom = Color(0x0AFFFFFF),
+    glassStrokeTop = Color(0x59FFFFFF),
+    glassStrokeBottom = Color(0x14FFFFFF),
+    scrimTop = Color(0x66FFFFFF),
+)
+
+val LocalLwPalette = staticCompositionLocalOf { LightLwPalette }
+
+/**
+ * 设计 token 访问入口。
+ * 颜色走 CompositionLocal（随主题切换），半径/尺寸仍是常量。
+ * 与 docs/linkwave-spec.md 对齐。
+ */
+object Lw {
+    val Bg: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.bg
+    val Card: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.card
+    val Surface2: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.surface2
+    val Label: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.label
+    val Secondary: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.secondary
+    val Tertiary: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.tertiary
+    val Blue: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.blue
+    val Red: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.red
+    val BlueBubble: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.blueBubble
+    val IconTint: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.iconTint
+    val Divider: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.divider
+    val GlassTop: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassTop
+    val GlassBottom: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassBottom
+    val GlassStrokeTop: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassStrokeTop
+    val GlassStrokeBottom: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassStrokeBottom
+    val ScrimTop: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.scrimTop
+    val IsDark: Boolean @Composable @ReadOnlyComposable get() = LocalLwPalette.current.isDark
 
     val RadiusPill = 26
     val RadiusCard = 20
     val RadiusControl = 12
 }
 
-private val lightScheme = lightColorScheme(
-    primary = Lw.Blue,
+/** 间距 / 尺寸 token（8pt 栅格） */
+object LwSpace {
+    const val xxs = 4
+    const val xs = 8
+    const val sm = 12
+    const val md = 16
+    const val lg = 20
+    const val xl = 24
+    const val xxl = 32
+}
+
+object LwSize {
+    const val rowSingle = 52
+    const val rowDouble = 64
+    const val touch = 44
+    const val avatar = 44
+    const val avatarSmall = 40
+    const val iconAction = 25
+}
+
+private val LightScheme = lightColorScheme(
+    primary = LightLwPalette.blue,
     onPrimary = Color.White,
-    background = Lw.Bg,
-    onBackground = Lw.Label,
-    surface = Lw.Card,
-    onSurface = Lw.Label,
-    error = Lw.Red,
+    background = LightLwPalette.bg,
+    onBackground = LightLwPalette.label,
+    surface = LightLwPalette.card,
+    onSurface = LightLwPalette.label,
+    error = LightLwPalette.red,
 )
 
-private val baseline = Typography()
+private val DarkScheme = darkColorScheme(
+    primary = DarkLwPalette.blue,
+    onPrimary = Color.White,
+    background = DarkLwPalette.bg,
+    onBackground = DarkLwPalette.label,
+    surface = DarkLwPalette.card,
+    onSurface = DarkLwPalette.label,
+    error = DarkLwPalette.red,
+)
+
 private val LwTypography = Typography(
     displayLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 34.sp, letterSpacing = (-0.6).sp, lineHeight = 41.sp),
     titleLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, letterSpacing = (-0.2).sp, lineHeight = 28.sp),
@@ -55,10 +157,16 @@ private val LwTypography = Typography(
 )
 
 @Composable
-fun LinkwaveTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightScheme,
-        typography = LwTypography,
-        content = content,
-    )
+fun LinkwaveTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    val palette = if (darkTheme) DarkLwPalette else LightLwPalette
+    androidx.compose.runtime.CompositionLocalProvider(LocalLwPalette provides palette) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkScheme else LightScheme,
+            typography = LwTypography,
+            content = content,
+        )
+    }
 }

@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DonutLarge
@@ -54,22 +54,23 @@ fun GlassSurface(
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(radiusDp.dp)
+    val scrimColor = Lw.ScrimTop   // 供 draw 阶段使用（draw 作用域内不能读 Composable）
     Box(
         modifier = modifier
             .shadow(14.dp, shape, clip = false, ambientColor = Color(0x330B1225), spotColor = Color(0x330B1225))
             .clip(shape)
             // 单层渐变：顶部 18% → 底部 5%，不再叠加第二层实色
-            .background(Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x0DFFFFFF))))
+            .background(Brush.verticalGradient(listOf(Lw.GlassTop, Lw.GlassBottom)))
             // 渐变描边：上亮下暗，浅底上也能看见边界
             .border(
-                BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0xB3FFFFFF), Color(0x24FFFFFF)))),
+                BorderStroke(1.dp, Brush.verticalGradient(listOf(Lw.GlassStrokeTop, Lw.GlassStrokeBottom))),
                 shape,
             )
             // 顶部 1px 镜面线（真实玻璃的边缘折射感）
             .drawWithContent {
                 drawContent()
                 drawLine(
-                    color = Color(0xCCFFFFFF),
+                    color = scrimColor,
                     start = Offset(0f, 0.5f),
                     end = Offset(size.width, 0.5f),
                     strokeWidth = 1f,
@@ -83,7 +84,7 @@ fun GlassSurface(
 fun GlassIconButton(icon: ImageVector, label: String? = null, onClick: () -> Unit = {}) {
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(LwSize.touch.dp)
             .clip(CircleShape)
             .background(Lw.Surface2)
             .clickable { onClick() },
@@ -206,7 +207,7 @@ fun GlassNavBar(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.ChevronLeft,
+                        imageVector = Icons.Outlined.ChevronLeft,
                         contentDescription = "返回",
                         tint = Lw.Blue,
                         modifier = Modifier.size(24.dp),
@@ -297,7 +298,14 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** 分隔线：左缘对齐文字、右留边，遵循"末行不画"的调用约定 */
 @Composable
-fun Hairline() {
-    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color(0x14000000)))
+fun Hairline(startInset: Int = 0, endInset: Int = 0) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = startInset.dp, end = endInset.dp)
+            .height(0.5.dp)
+            .background(Lw.Divider),
+    )
 }

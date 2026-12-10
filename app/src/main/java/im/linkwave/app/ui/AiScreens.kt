@@ -18,9 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Checkbox
@@ -94,7 +94,7 @@ fun AiAssistantScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(44.dp).clip(CircleShape).background(Lw.Blue), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.ArrowUpward, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Icons.Outlined.ArrowUpward, null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -103,15 +103,18 @@ fun AiAssistantScreen(onBack: () -> Unit) {
 @Composable
 private fun Citation(title: String, time: String, quote: String) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFF7F8FB)).padding(10.dp),
+        Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFFF5F6FA)).padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         Row {
             Text(title, style = MaterialTheme.typography.bodyMedium, color = Lw.Label, modifier = Modifier.weight(1f))
             Text(time, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
         }
         Spacer(Modifier.height(4.dp))
-        Text(quote, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+        Text(
+                quote, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
     }
 }
 
@@ -155,7 +158,7 @@ fun AiReplyScreen(onBack: () -> Unit) {
                     Text("＋", color = Lw.Secondary, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.width(10.dp))
                     Text("输入消息或点选上方 AI 建议…", style = MaterialTheme.typography.bodyLarge, color = Lw.Secondary, modifier = Modifier.weight(1f))
-                    Icon(Icons.Filled.Mic, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Outlined.Mic, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -279,7 +282,7 @@ fun AiTranslateScreen(onBack: () -> Unit) {
         GlassSurface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("输入中文，将自动译为英文发送…", style = MaterialTheme.typography.bodyLarge, color = Lw.Secondary, modifier = Modifier.weight(1f))
-                Icon(Icons.Filled.Mic, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
+                Icon(Icons.Outlined.Mic, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -298,7 +301,7 @@ fun AiTranscriptScreen(onBack: () -> Unit) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(36.dp).clip(CircleShape).background(Lw.Blue), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Outlined.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
                             }
                             Spacer(Modifier.width(10.dp))
                             Text("▁▃▅▇▅▃▁▂▄", color = Lw.Label, modifier = Modifier.weight(1f))

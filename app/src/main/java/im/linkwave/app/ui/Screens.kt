@@ -15,25 +15,27 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Delete
@@ -120,9 +122,9 @@ fun WelcomeScreen(onScan: () -> Unit, onCode: () -> Unit) {
             color = Lw.Secondary,
             modifier = Modifier.padding(top = 6.dp, bottom = 28.dp),
         )
-        FeatureCard("秒级扫码配对", "无需手机号或繁琐注册，扫电脑上的二维码即可建立加密通道。", Icons.Filled.QrCodeScanner)
+        FeatureCard("秒级扫码配对", "无需手机号或繁琐注册，扫电脑上的二维码即可建立加密通道。", Icons.Outlined.QrCodeScanner)
         Spacer(Modifier.height(12.dp))
-        FeatureCard("端到端本地密钥", "会话密钥仅保存在已授权设备，云端零留存聊天明文。", Icons.Filled.Lock)
+        FeatureCard("端到端本地密钥", "会话密钥仅保存在已授权设备，云端零留存聊天明文。", Icons.Outlined.Lock)
         Spacer(Modifier.height(12.dp))
         FeatureCard("轻量 AI 协作", "未读速览、智能改写、双语翻译与语音转写，随叫随到。", Icons.Outlined.AutoAwesome)
         Spacer(Modifier.weight(1f))
@@ -168,7 +170,7 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFF0A0A0C))) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "扫码配对", big = false, onBack = onBack) {
-            Icon(Icons.Filled.QrCodeScanner, "手电筒", tint = Lw.Label, modifier = Modifier.size(22.dp))
+            Icon(Icons.Outlined.QrCodeScanner, "手电筒", tint = Lw.Label, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.weight(1f))
         Box(
@@ -178,7 +180,13 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
         ) {
             val qr = payload
             if (qr != null) {
-                val bmp = remember(qr) { im.linkwave.app.ui.qrBitmap(qr, 200) }
+                val bmpState = remember(qr) { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+                androidx.compose.runtime.LaunchedEffect(qr) {
+                    bmpState.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        im.linkwave.app.ui.qrBitmap(qr, 200)
+                    }
+                }
+                val bmp = bmpState.value
                 if (bmp != null) {
                     androidx.compose.foundation.Image(
                         bitmap = bmp,
@@ -188,7 +196,7 @@ fun ScanScreen(onBack: () -> Unit, onCode: () -> Unit) {
                 }
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(96.dp))
+                    Icon(Icons.Outlined.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(96.dp))
                     Text(status, color = Color.White, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -308,7 +316,7 @@ fun PairingScreen(onBack: () -> Unit, onDone: () -> Unit) {
         ContentCard(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Smartphone, null, tint = Lw.Blue, modifier = Modifier.size(40.dp))
+                    Icon(Icons.Outlined.Smartphone, null, tint = Lw.Blue, modifier = Modifier.size(40.dp))
                     Spacer(Modifier.width(40.dp))
                     Icon(Icons.Outlined.Computer, null, tint = Lw.Blue, modifier = Modifier.size(40.dp))
                 }
@@ -338,7 +346,7 @@ private fun StepRow(title: String, state: String, done: Boolean) {
         Box(
             Modifier.size(18.dp).clip(CircleShape).background(if (done) Lw.Blue else Color(0xFFE7E8EE)),
             contentAlignment = Alignment.Center,
-        ) { if (done) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+        ) { if (done) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(12.dp)) }
         Spacer(Modifier.width(10.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge, color = Lw.Label, modifier = Modifier.weight(1f))
         Text(state, style = MaterialTheme.typography.bodySmall, color = if (done) Lw.Blue else Lw.Secondary)
@@ -354,7 +362,7 @@ fun PairSuccessScreen(onStart: () -> Unit, onDevices: () -> Unit) {
         ContentCard(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(64.dp).clip(CircleShape).background(Lw.Blue), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                    Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
                 }
                 Spacer(Modifier.height(14.dp))
                 Text("设备已安全连接", style = MaterialTheme.typography.titleLarge, color = Lw.Label)
@@ -394,7 +402,7 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
         trailing = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassIconButton(Icons.Outlined.AutoAwesome, "AI", onAi)
-                GlassIconButton(Icons.Filled.Add, "新建", onSettings)
+                GlassIconButton(Icons.Outlined.Add, "新建", onSettings)
             }
         },
     ) {
@@ -407,7 +415,7 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
                     .background(Lw.Surface2),
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Search, null, tint = Lw.Secondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Search, null, tint = Lw.Secondary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("搜索对话、联系人或关键字", style = MaterialTheme.typography.bodyLarge, color = Lw.Secondary)
                 }
@@ -424,7 +432,7 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
                     items(Mock.chats) { row ->
                         Row(
                             Modifier.fillMaxWidth().clickable { onOpenChat() }
-                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                                .padding(horizontal = 14.dp, vertical = LwSpace.xs.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Avatar(row.name, 40)
@@ -446,7 +454,7 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
                                 }
                             }
                         }
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                     }
                 }
             }
@@ -473,48 +481,60 @@ fun ChatDetailScreen(onBack: () -> Unit, onAiTranslate: () -> Unit, onAiRewrite:
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), textAlign = TextAlign.Center,
                 )
             }
-            items(Mock.messages) { m -> BubbleRow(m) }
+            itemsIndexed(Mock.messages) { i, m ->
+                val prevSame = i > 0 && Mock.messages[i - 1].mine == m.mine
+                BubbleRow(m = m, topGap = if (prevSame) 3 else 16, groupedTop = prevSame)
+            }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             GlassSurface(Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Add, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Outlined.Add, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text("发送加密消息…", style = MaterialTheme.typography.bodyLarge, color = Lw.Secondary, modifier = Modifier.weight(1f))
-                    Icon(Icons.Filled.Mic, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Outlined.Mic, null, tint = Lw.Secondary, modifier = Modifier.size(20.dp))
                 }
             }
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(44.dp).clip(CircleShape).background(Lw.Blue), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.ArrowUpward, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Icons.Outlined.ArrowUpward, null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
 }
 
 @Composable
-private fun BubbleRow(m: im.linkwave.app.data.Message) {
+private fun BubbleRow(m: im.linkwave.app.data.Message, topGap: Int = 16, groupedTop: Boolean = false) {
+    val shape = if (groupedTop) {
+        RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 18.dp, bottomEnd = 18.dp)
+    } else {
+        RoundedCornerShape(18.dp)
+    }
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start,
     ) {
         Box(
             Modifier
+                .padding(top = topGap.dp)
                 .widthIn(max = 310.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(shape)
                 .background(if (m.mine) Lw.BlueBubble else Lw.Card)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             when {
                 m.voice != null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.PlayArrow, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Outlined.PlayArrow, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("~~~~", color = if (m.mine) Color.White else Lw.Label)
                     Spacer(Modifier.width(8.dp))
                     Text(m.voice, style = MaterialTheme.typography.bodySmall, color = if (m.mine) Color.White.copy(0.85f) else Lw.Secondary)
                 }
                 m.file != null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Lock, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Lock, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text(m.text, style = MaterialTheme.typography.titleMedium, color = if (m.mine) Color.White else Lw.Label)
@@ -529,7 +549,7 @@ private fun BubbleRow(m: im.linkwave.app.data.Message) {
             m.time + if (m.mine) " · 已读" else "",
             style = MaterialTheme.typography.bodySmall,
             color = Lw.Secondary,
-            modifier = Modifier.padding(top = 3.dp, start = 4.dp, end = 4.dp),
+            modifier = Modifier.padding(top = 3.dp, start = 4.dp, end = 4.dp, bottom = 2.dp),
         )
     }
 }
@@ -573,7 +593,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
                 ) {
                     Mock.calls.forEach { c ->
                         Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = LwSpace.xs.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Avatar(c.name, 40)
@@ -584,7 +604,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
                             }
                             Text(c.time, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
                         }
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                     }
                 }
             }
@@ -633,7 +653,7 @@ fun StatusScreen(tab: Int, onTab: (Int) -> Unit) {
                                 Text(s.text, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
                             }
                         }
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                     }
                 }
             }
@@ -670,15 +690,15 @@ fun SettingsScreen(
                 ContentCard(Modifier.fillMaxWidth()) {
                     Column {
                         SettingRow("已连接的设备", "2 台", Icons.Outlined.Computer, onDevices)
-                        Hairline()
-                        SettingRow("扫码配对与授权", null, Icons.Filled.QrCodeScanner) {}
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
+                        SettingRow("扫码配对与授权", null, Icons.Outlined.QrCodeScanner) {}
+                        Hairline(startInset = 66, endInset = 16)
                         SettingRow("隐私与端到端加密", null, Icons.Outlined.Shield) {}
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         SettingRow("通知与声音", null, Icons.Outlined.Notifications) {}
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         SettingRow("外观与显示", null, Icons.Outlined.Palette) {}
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         SettingRow("检查更新", "v$version", Icons.Outlined.Settings, onCheckUpdate)
                     }
                 }
@@ -699,14 +719,14 @@ fun SettingsScreen(
 @Composable
 private fun SettingRow(title: String, value: String?, icon: ImageVector, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { onClick() }.padding(vertical = 11.dp),
+        Modifier.fillMaxWidth().heightIn(min = LwSize.rowSingle.dp).clickable { onClick() }.padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = Lw.IconTint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge, color = Lw.Label, modifier = Modifier.weight(1f))
         if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
-        Icon(Icons.Filled.ChevronRight, null, tint = Lw.Tertiary, modifier = Modifier.size(20.dp))
+        Icon(Icons.Outlined.ChevronRight, null, tint = Lw.Tertiary, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -737,7 +757,7 @@ fun DevicesScreen(onBack: () -> Unit) {
             }
             items(Mock.devices) { d ->
                 Row(Modifier.fillMaxWidth().background(Lw.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (d.current) Icons.Filled.Smartphone else Icons.Outlined.Computer, null, tint = Lw.Blue, modifier = Modifier.size(22.dp))
+                    Icon(if (d.current) Icons.Outlined.Smartphone else Icons.Outlined.Computer, null, tint = Lw.Blue, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(d.name, style = MaterialTheme.typography.titleMedium, color = Lw.Label)
@@ -745,7 +765,7 @@ fun DevicesScreen(onBack: () -> Unit) {
                     }
                     Text("断开连接", style = MaterialTheme.typography.bodySmall, color = Lw.Red)
                 }
-                Hairline()
+                Hairline(startInset = 66, endInset = 16)
             }
             item {
                 Text(
@@ -780,13 +800,13 @@ fun ContactScreen(onBack: () -> Unit) {
                 ContentCard(Modifier.fillMaxWidth()) {
                     Column {
                         InfoRow("手机号", "+86 138 1234 5678")
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         InfoRow("Linkwave ID", "linzhixia")
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         InfoRow("共同群组", "3 个")
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         InfoRow("置顶聊天", "开")
-                        Hairline()
+                        Hairline(startInset = 66, endInset = 16)
                         InfoRow("消息免打扰", "关")
                     }
                 }
