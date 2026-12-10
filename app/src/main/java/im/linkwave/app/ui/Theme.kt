@@ -118,7 +118,7 @@ object LwSpace {
 }
 
 object LwSize {
-    const val rowSingle = 52
+    const val rowSingle = 56
     const val rowDouble = 64
     const val touch = 44
     const val avatar = 44
