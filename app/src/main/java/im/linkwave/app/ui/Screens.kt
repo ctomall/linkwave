@@ -399,7 +399,12 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(8.dp))
-            GlassSurface(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Lw.Surface2),
+            ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Search, null, tint = Lw.Secondary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))

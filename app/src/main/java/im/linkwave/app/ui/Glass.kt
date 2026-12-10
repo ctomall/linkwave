@@ -63,24 +63,38 @@ fun GlassSurface(
 
 @Composable
 fun GlassIconButton(icon: ImageVector, label: String? = null, onClick: () -> Unit = {}) {
-    GlassSurface(modifier = Modifier.size(44.dp), radiusDp = 22) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(Lw.Surface2)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
             tint = Lw.Label,
-            modifier = Modifier.size(20.dp).clickable { onClick() },
+            modifier = Modifier.size(20.dp),
         )
     }
 }
 
 @Composable
 fun GlassPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
-    GlassSurface(modifier = modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(Lw.RadiusPill.dp))
+            .background(Lw.Surface2)
+            .clickable { onClick() }
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
             color = Lw.Label,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp).clickable { onClick() },
+            modifier = Modifier,
         )
     }
 }
