@@ -304,7 +304,7 @@ fun AiTranscriptScreen(onBack: () -> Unit) {
                                 Icon(Icons.Outlined.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
                             }
                             Spacer(Modifier.width(10.dp))
-                            Text("▁▃▅▇▅▃▁▂▄", color = Lw.Label, modifier = Modifier.weight(1f))
+                            Waveform(Modifier.weight(1f).height(18.dp), color = Lw.Label, bars = 24)
                             Text("0:41", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
                         }
                         Spacer(Modifier.height(10.dp))

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
@@ -529,12 +530,12 @@ private fun BubbleRow(m: im.linkwave.app.data.Message, topGap: Int = 16, grouped
                 m.voice != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.PlayArrow, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("~~~~", color = if (m.mine) Color.White else Lw.Label)
+                    Waveform(Modifier.weight(1f).height(20.dp), color = if (m.mine) Color.White else Lw.Secondary)
                     Spacer(Modifier.width(8.dp))
                     Text(m.voice, style = MaterialTheme.typography.bodySmall, color = if (m.mine) Color.White.copy(0.85f) else Lw.Secondary)
                 }
                 m.file != null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Lock, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Description, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text(m.text, style = MaterialTheme.typography.titleMedium, color = if (m.mine) Color.White else Lw.Label)

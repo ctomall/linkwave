@@ -170,6 +170,29 @@ fun SecondaryPill(
     }
 }
 
+/** 真实波形（替代 "~~~~" / "▁▃▅▇" 这类字符占位） */
+@Composable
+fun Waveform(
+    modifier: Modifier = Modifier,
+    bars: Int = 18,
+    color: Color,
+    playedFraction: Float = 0.45f,
+) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val barW = size.width / (bars * 1.6f)
+        val gap = barW * 0.6f
+        for (i in 0 until bars) {
+            val seed = ((i * 37) % 11) / 11f
+            val h = size.height * (0.25f + seed * 0.75f)
+            drawRoundRect(
+                color = if (i < bars * playedFraction) color else color.copy(alpha = 0.35f),
+                topLeft = Offset(i * (barW + gap), (size.height - h) / 2f),
+                size = androidx.compose.ui.geometry.Size(barW, h),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(barW / 2f),
+            )
+        }
+    }
+}
 @Composable
 fun Avatar(name: String, size: Int = 44) {
     Box(
