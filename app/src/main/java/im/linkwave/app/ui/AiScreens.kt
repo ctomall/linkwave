@@ -71,11 +71,11 @@ fun AiAssistantScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyLarge, color = Lw.Label,
                         )
                         Spacer(Modifier.height(12.dp))
-                        Text("引用来源（3）", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
+                        Text("引用来源（3）", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary, modifier = Modifier.padding(top = 2.dp))
                         Spacer(Modifier.height(6.dp))
-                        Citation("1. 陈思远 · 研发直连", "今天 09:18", "「周五发布前先把扫码配对的超时提示压到 15 秒内，避免弱网下用户重复点击。」")
+                        Citation("1. 陈默 · 研发直连", "今天 09:18", "「周五发布前先把扫码配对的超时提示压到 15 秒内，避免弱网下用户重复点击。」")
                         Citation("2. 林知夏 · 语音转写", "今天 09:35", "「我已经把接口文档和密钥轮换说明发到群里了，下午两点评审会直接过。」")
-                        Citation("3. 沈星河 · 灰度发布群", "周一 18:10", "「新版本安装包校验通过，签名指纹一致，可以准备周五灰度发布。」")
+                        Citation("3. 沈听白 · 灰度发布群", "周一 18:10", "「新版本安装包校验通过，签名指纹一致，可以准备周五灰度发布。」")
                     }
                 }
             }
@@ -173,7 +173,7 @@ fun AiDigestScreen(onBack: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text("已为您提炼 4 个未读会话的核心结论", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary, modifier = Modifier.weight(1f))
-            Text("共 19 条未读", style = MaterialTheme.typography.bodySmall, color = Lw.Blue)
+            Text("共 3 条未读", style = MaterialTheme.typography.bodySmall, color = Lw.Blue)
         }
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(listOf(
@@ -216,8 +216,8 @@ fun AiRewriteScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("润色" to true, "更正式" to false, "更简短" to false, "译成英文" to false).forEach { (label, active) ->
-                    if (active) PrimaryPill(label, {}, Modifier.weight(1f))
-                    else GlassPill(label, {}, Modifier.weight(1f))
+                    if (active) PrimaryPill(label, {}, Modifier.weight(1f), compact = true)
+                    else SecondaryPill(label, {}, Modifier.weight(1f), compact = true)
                 }
             }
             Spacer(Modifier.height(12.dp))

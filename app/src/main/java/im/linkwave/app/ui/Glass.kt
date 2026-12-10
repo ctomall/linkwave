@@ -118,32 +118,54 @@ fun GlassPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modif
 }
 
 @Composable
-fun PrimaryPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
+fun PrimaryPill(
+    text: String,
+    onClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
     Box(
         modifier = modifier
-            .shadow(10.dp, RoundedCornerShape(Lw.RadiusPill.dp))
+            .shadow(if (compact) 0.dp else 10.dp, RoundedCornerShape(Lw.RadiusPill.dp))
             .clip(RoundedCornerShape(Lw.RadiusPill.dp))
             .background(Lw.Blue)
             .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 13.dp),
+            .padding(horizontal = if (compact) 10.dp else 20.dp, vertical = if (compact) 10.dp else 13.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
+        Text(
+            text,
+            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 /** 卡片内部的次级按钮：浅灰实底（玻璃放在白卡上会看不见，这是 HIG 说的"玻璃只给浮动层"） */
 @Composable
-fun SecondaryPill(text: String, onClick: () -> Unit = {}, modifier: Modifier = Modifier) {
+fun SecondaryPill(
+    text: String,
+    onClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(Lw.RadiusPill.dp))
             .background(Lw.Surface2)
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 10.dp else 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, color = Lw.Label, textAlign = TextAlign.Center)
+        Text(
+            text,
+            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            color = Lw.Label,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

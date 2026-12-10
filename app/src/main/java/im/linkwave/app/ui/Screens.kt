@@ -494,13 +494,16 @@ fun ChatDetailScreen(onBack: () -> Unit, onAiTranslate: () -> Unit, onAiRewrite:
 
 @Composable
 private fun BubbleRow(m: im.linkwave.app.data.Message) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
-        Column(
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start,
+    ) {
+        Box(
             Modifier
+                .widthIn(max = 310.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(if (m.mine) Lw.Blue else Lw.Card)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-                .widthIn(max = 310.dp),
+                .background(if (m.mine) Lw.BlueBubble else Lw.Card)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             when {
                 m.voice != null -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -508,26 +511,26 @@ private fun BubbleRow(m: im.linkwave.app.data.Message) {
                     Spacer(Modifier.width(8.dp))
                     Text("~~~~", color = if (m.mine) Color.White else Lw.Label)
                     Spacer(Modifier.width(8.dp))
-                    Text(m.voice, style = MaterialTheme.typography.bodySmall, color = if (m.mine) Color.White.copy(0.8f) else Lw.Secondary)
+                    Text(m.voice, style = MaterialTheme.typography.bodySmall, color = if (m.mine) Color.White.copy(0.85f) else Lw.Secondary)
                 }
                 m.file != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Lock, null, tint = if (m.mine) Color.White else Lw.Blue, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text(m.text, style = MaterialTheme.typography.titleMedium, color = if (m.mine) Color.White else Lw.Label)
-                        Text(m.file, style = MaterialTheme.typography.bodySmall, color = if (m.mine) Color.White.copy(0.8f) else Lw.Secondary)
+                        Text(m.file, style = MaterialTheme.typography.bodySmall, color = if (m.mine) Color.White.copy(0.85f) else Lw.Secondary)
                     }
                 }
                 else -> Text(m.text, style = MaterialTheme.typography.bodyLarge, color = if (m.mine) Color.White else Lw.Label)
             }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                m.time + if (m.mine) " · 已读" else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = if (m.mine) Color.White.copy(0.7f) else Lw.Secondary,
-                modifier = Modifier.align(Alignment.End),
-            )
         }
+        // 时间戳移出气泡，13sp 次级灰，不再吃掉气泡高度
+        Text(
+            m.time + if (m.mine) " · 已读" else "",
+            style = MaterialTheme.typography.bodySmall,
+            color = Lw.Secondary,
+            modifier = Modifier.padding(top = 3.dp, start = 4.dp, end = 4.dp),
+        )
     }
 }
 
@@ -551,9 +554,9 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("静音", "免提", "视频").forEach { SecondaryPill(it, {}, Modifier.weight(1f)) }
+                            listOf("静音", "免提", "视频").forEach { SecondaryPill(it, {}, Modifier.weight(1f), compact = true) }
                             Box(
-                                Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(Lw.RadiusPill.dp)).background(Lw.Red).clickable { }.padding(vertical = 12.dp),
+                                Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(Lw.RadiusPill.dp)).background(Lw.Red).clickable { }.padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center,
                             ) { Text("挂断", color = Color.White, style = MaterialTheme.typography.titleMedium) }
                         }
@@ -696,7 +699,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingRow(title: String, value: String?, icon: ImageVector, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 11.dp),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { onClick() }.padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = Lw.IconTint, modifier = Modifier.size(20.dp))
