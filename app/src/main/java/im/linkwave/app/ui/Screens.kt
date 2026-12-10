@@ -78,28 +78,43 @@ fun ScreenScaffold(
     trailing: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding()) {
-        Column(Modifier.fillMaxSize()) {
-            if (big) {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.displayLarge,
-                        color = Lw.Label,
-                        modifier = Modifier.weight(1f),
-                    )
+    Box(Modifier.fillMaxSize().background(Lw.BgBrush).statusBarsPadding()) {
+        // 背景采样层：内容被录成一份 display list，玻璃块按坐标重放并模糊
+        val backdropLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val backdrop = androidx.compose.runtime.remember(backdropLayer) { LwBackdrop(backdropLayer) }
+
+        androidx.compose.runtime.CompositionLocalProvider(LocalLwBackdrop provides backdrop) {
+            Box(
+                Modifier.fillMaxSize().lwBackdropSource(backdrop),
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    if (big) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                title,
+                                style = MaterialTheme.typography.displayLarge,
+                                color = Lw.Label,
+                                modifier = Modifier.weight(1f),
+                            )
+                            trailing()
+                        }
+                    } else {
+                        Spacer(Modifier.height(58.dp))   // 给悬浮导航胶囊让位，内容从它下面穿过
+                    }
+                    Box(Modifier.weight(1f)) { content() }
+                }
+            }
+            if (!big) {
+                GlassNavBar(title = title, onBack = onBack, modifier = Modifier.align(Alignment.TopCenter)) {
                     trailing()
                 }
-            } else {
-                GlassNavBar(title = title, onBack = onBack) { trailing() }
             }
-            Box(Modifier.weight(1f)) { content() }
-        }
-        if (tabIndex != null) {
-            GlassTabBar(selected = tabIndex, onSelect = onTab, modifier = Modifier.align(Alignment.BottomCenter))
+            if (tabIndex != null) {
+                GlassTabBar(selected = tabIndex, onSelect = onTab, modifier = Modifier.align(Alignment.BottomCenter))
+            }
         }
     }
 }
@@ -109,7 +124,7 @@ fun ScreenScaffold(
 @Composable
 fun WelcomeScreen(onScan: () -> Unit, onCode: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Lw.Bg).padding(horizontal = 16.dp),
+        Modifier.fillMaxSize().background(Lw.BgBrush).padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(72.dp))
@@ -263,7 +278,7 @@ fun qrBitmap(payload: String, size: Int): androidx.compose.ui.graphics.ImageBitm
 @Composable
 fun PairCodeScreen(onBack: () -> Unit, onLinked: () -> Unit) {
     var code by remember { mutableStateOf("4829") }
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
+    Column(Modifier.fillMaxSize().background(Lw.BgBrush)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "输入配对码", big = false, onBack = onBack)
         Spacer(Modifier.height(8.dp))
@@ -330,7 +345,7 @@ private fun Keypad(onDigit: (Char) -> Unit, onClear: () -> Unit) {
 
 @Composable
 fun PairingScreen(onBack: () -> Unit, onDone: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
+    Column(Modifier.fillMaxSize().background(Lw.BgBrush)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "建立安全通道", big = false, onBack = onBack)
         Spacer(Modifier.height(10.dp))
@@ -376,7 +391,7 @@ private fun StepRow(title: String, state: String, done: Boolean) {
 
 @Composable
 fun PairSuccessScreen(onStart: () -> Unit, onDevices: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
+    Column(Modifier.fillMaxSize().background(Lw.BgBrush)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "配对完成", big = false)
         Spacer(Modifier.height(10.dp))
@@ -487,7 +502,7 @@ fun ChatListScreen(tab: Int, onTab: (Int) -> Unit, onOpenChat: () -> Unit, onAi:
 
 @Composable
 fun ChatDetailScreen(onBack: () -> Unit, onAiTranslate: () -> Unit, onAiRewrite: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg)) {
+    Column(Modifier.fillMaxSize().background(Lw.BgBrush)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "林知夏", big = false, onBack = onBack) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -755,7 +770,7 @@ private fun SettingRow(title: String, value: String?, icon: ImageVector, onClick
 
 @Composable
 fun DevicesScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Lw.BgBrush).statusBarsPadding().navigationBarsPadding()) {
         GlassNavBar(title = "已连接的设备", big = false, onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
@@ -815,7 +830,7 @@ fun DevicesScreen(onBack: () -> Unit) {
 
 @Composable
 fun ContactScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Lw.Bg).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Lw.BgBrush).statusBarsPadding().navigationBarsPadding()) {
         GlassNavBar(title = "联系人资料", big = false, onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {

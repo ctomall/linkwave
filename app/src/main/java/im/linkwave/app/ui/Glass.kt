@@ -32,10 +32,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,39 +60,106 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Liquid Glass 面板。
- * Android 没有 iOS 的 backdrop-filter：这里用「半透明白 + 1dp 镜面描边 + 顶部内高光 + 投影」近似，
- * 内容滚到面板下方时仍可透出，符合 HIG「控件层浮在内容之上」。
+ * Liquid Glass 面板（macOS 27 取向）。
+ *
+ * 两条渲染路径：
+ * - **Real**（API 31+）：从 LocalLwBackdrop 取背后内容 → 平移绘制 → BlurEffect 模糊 → 叠色调 → 锐边。
+ *   这是真模糊，背后有什么就糊什么。
+ * - **Approx**（API 26–30 / 无 backdrop）：半透明渐变 + 渐变描边，与旧版像素一致。
  */
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
-    radiusDp: Int = Lw.RadiusPill,
+    radiusDp: Int = Lw.RadiusNav,
+    content: @Composable () -> Unit,
+) {
+    val backdrop = LocalLwBackdrop.current
+    val real = LwGlassCaps.blurSupported && backdrop != null && backdrop.size.width > 0
+    if (real) {
+        GlassSurfaceReal(modifier, radiusDp, content)
+    } else {
+        GlassSurfaceApprox(modifier, radiusDp, content)
+    }
+}
+
+/** 真模糊路径：背景重放 + 模糊 + 色调，锐利描边单独画在模糊层之上 */
+@Composable
+private fun GlassSurfaceReal(
+    modifier: Modifier,
+    radiusDp: Int,
+    content: @Composable () -> Unit,
+) {
+    val backdrop = LocalLwBackdrop.current!!
+    val shape = RoundedCornerShape(radiusDp.dp)
+    val highlight = Lw.ScrimTop
+
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val blurPx = with(LocalDensity.current) { Lw.GlassBlurDp.dp.toPx() }
+
+    Box(
+        modifier = modifier
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            .shadow(10.dp, shape, clip = false, ambientColor = Lw.GlassShadow, spotColor = Lw.GlassShadow)
+            .clip(shape),
+    ) {
+        // 背景副本：直接对它施加 blur（比父层 renderEffect 更可靠）
+        Spacer(
+            Modifier
+                .matchParentSize()
+                .blur(Lw.GlassBlurDp.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                .drawBehind {
+                    translate(-(origin.x - backdrop.origin.x), -(origin.y - backdrop.origin.y)) {
+                        drawLayer(backdrop.layer)
+                    }
+                },
+        )
+        // 色调层：不模糊，保证通透感与文字对比
+        Spacer(
+            Modifier.matchParentSize()
+                .background(Brush.verticalGradient(listOf(Lw.GlassTop, Lw.GlassBottom))),
+        )
+        // 锐边：1dp 外沿（暗）+ 内亮边 + 顶部 1px 高光，都在模糊层之外
+        Box(
+            Modifier.matchParentSize().border(
+                BorderStroke(
+                    1.dp,
+                    Brush.verticalGradient(listOf(Lw.GlassStrokeTop, Lw.GlassStrokeBottom)),
+                ),
+                shape,
+            ),
+        )
+        Box(
+            Modifier.matchParentSize().drawWithContent {
+                drawContent()
+                drawLine(highlight, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1f)
+            },
+        )
+        content()
+    }
+}
+
+/** 降级路径：半透明渐变 + 描边，与旧版本逐像素一致 */
+@Composable
+private fun GlassSurfaceApprox(
+    modifier: Modifier,
+    radiusDp: Int,
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(radiusDp.dp)
-    val scrimColor = Lw.ScrimTop   // 供 draw 阶段使用（draw 作用域内不能读 Composable）
+    val scrimColor = Lw.ScrimTop
     val shadowColor = Lw.GlassShadow
     Box(
         modifier = modifier
             .shadow(10.dp, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor)
             .clip(shape)
-            // 单层渐变：顶部 18% → 底部 5%，不再叠加第二层实色
             .background(Brush.verticalGradient(listOf(Lw.GlassTop, Lw.GlassBottom)))
-            // 渐变描边：上亮下暗，浅底上也能看见边界
             .border(
                 BorderStroke(1.dp, Brush.verticalGradient(listOf(Lw.GlassStrokeTop, Lw.GlassStrokeBottom))),
                 shape,
             )
-            // 顶部 1px 镜面线（真实玻璃的边缘折射感）
             .drawWithContent {
                 drawContent()
-                drawLine(
-                    color = scrimColor,
-                    start = Offset(0f, 0.5f),
-                    end = Offset(size.width, 0.5f),
-                    strokeWidth = 1f,
-                )
+                drawLine(scrimColor, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1f)
             },
         contentAlignment = Alignment.Center,
     ) { content() }
@@ -230,11 +313,15 @@ fun Waveform(
 }
 @Composable
 fun Avatar(name: String, size: Int = 44) {
+    // 按名字哈希取柔和色相：玻璃掠过时才有颜色可糊，灰头像在玻璃下等于没有
+    val hue = (((name.hashCode() % 360) + 360) % 360).toFloat()
+    val top = Color.hsv(hue, 0.20f, 0.99f)
+    val bottom = Color.hsv(((hue + 26f) % 360f), 0.30f, 0.90f)
     Box(
         modifier = Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Color(0xFFE7E7EC), Color(0xFFD5D5DC)))),
+            .background(Brush.linearGradient(listOf(top, bottom))),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -253,10 +340,11 @@ fun GlassNavBar(
     big: Boolean = true,
     dark: Boolean = false,
     onBack: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val titleColor = if (dark) Color.White else Lw.Label
-    GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+    GlassSurface(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

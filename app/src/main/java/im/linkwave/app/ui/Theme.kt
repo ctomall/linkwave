@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -34,6 +35,7 @@ data class LwPalette(
     val glassStrokeBottom: Color,
     val scrimTop: Color,
     val glassShadow: Color,
+    val bgTop: Color,
 )
 
 val LightLwPalette = LwPalette(
@@ -49,12 +51,13 @@ val LightLwPalette = LwPalette(
     blueBubble = Color(0xFF0071E3),
     iconTint = Color(0xFF6A6E76),
     divider = Color(0x14000000),
-    glassTop = Color(0xA6F8F8FB),
-    glassBottom = Color(0x80F3F3F8),
-    glassStrokeTop = Color(0xCCFFFFFF),
-    glassStrokeBottom = Color(0x2B000000),
-    scrimTop = Color(0xCCFFFFFF),
+    glassTop = Color(0x80F8FAFE),
+    glassBottom = Color(0x66E7ECF6),
+    glassStrokeTop = Color(0xE6FFFFFF),
+    glassStrokeBottom = Color(0x38000000),
+    scrimTop = Color(0xF2FFFFFF),
     glassShadow = Color(0x140B1225),
+    bgTop = Color(0xFFF7F9FE),
 )
 
 val DarkLwPalette = LwPalette(
@@ -70,12 +73,13 @@ val DarkLwPalette = LwPalette(
     blueBubble = Color(0xFF0B84E8),
     iconTint = Color(0xFF9A9DA3),
     divider = Color(0x33FFFFFF),
-    glassTop = Color(0x1FFFFFFF),
-    glassBottom = Color(0x0AFFFFFF),
-    glassStrokeTop = Color(0x59FFFFFF),
-    glassStrokeBottom = Color(0x14FFFFFF),
-    scrimTop = Color(0x66FFFFFF),
+    glassTop = Color(0xAD2E2E34),
+    glassBottom = Color(0x8F1A1A20),
+    glassStrokeTop = Color(0x33FFFFFF),
+    glassStrokeBottom = Color(0x66000000),
+    scrimTop = Color(0xB3FFFFFF),
     glassShadow = Color(0x59000000),
+    bgTop = Color(0xFF15161C),
 )
 
 val LocalLwPalette = staticCompositionLocalOf { LightLwPalette }
@@ -87,6 +91,9 @@ val LocalLwPalette = staticCompositionLocalOf { LightLwPalette }
  */
 object Lw {
     val Bg: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.bg
+    /** 页面底色渐变：给玻璃提供色调变化，否则纯色底上玻璃永远看不出来 */
+    val BgBrush: Brush @Composable @ReadOnlyComposable
+        get() = Brush.verticalGradient(listOf(LocalLwPalette.current.bgTop, LocalLwPalette.current.bg))
     val Card: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.card
     val Surface2: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.surface2
     val Label: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.label
@@ -105,9 +112,11 @@ object Lw {
     val GlassShadow: Color @Composable @ReadOnlyComposable get() = LocalLwPalette.current.glassShadow
     val IsDark: Boolean @Composable @ReadOnlyComposable get() = LocalLwPalette.current.isDark
 
-    val RadiusPill = 26
-    val RadiusCard = 20
-    val RadiusControl = 12
+    val RadiusPill = 28      // Tab Bar 胶囊
+    val RadiusNav = 26       // 导航胶囊
+    val RadiusCard = 18      // 内容卡
+    val RadiusControl = 12   // 输入框 / 小控件
+    val GlassBlurDp = 24     // 常规玻璃模糊半径（大面 28 / 小控件 16）
 }
 
 /** 间距 / 尺寸 token（8pt 栅格） */
