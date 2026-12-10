@@ -85,8 +85,23 @@ private fun LinkwaveApp(startRoute: Route = Route.Welcome, startTab: Int = 0) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var route by remember { mutableStateOf(startRoute) }
-    var tab by remember { mutableStateOf(startTab) }
+    // 调试路由 Calls/Status/Settings 归一到「聊天骨架 + 对应 Tab」，
+    // 保证 Tab 高亮跟随页面（之前这两个分支各画一份、tab 恒为 0）
+    val startTabFromRoute = when (startRoute) {
+        Route.Calls -> 2
+        Route.Status -> 1
+        Route.Settings -> 3
+        else -> startTab
+    }
+    var route by remember {
+        mutableStateOf(
+            when (startRoute) {
+                Route.Calls, Route.Status, Route.Settings -> Route.Chats
+                else -> startRoute
+            },
+        )
+    }
+    var tab by remember { mutableStateOf(startTabFromRoute) }
     var update by remember { mutableStateOf(UpdateUi()) }
     var autoChecked by remember { mutableStateOf(false) }
 
@@ -140,9 +155,6 @@ private fun LinkwaveApp(startRoute: Route = Route.Welcome, startTab: Int = 0) {
                 onAiTranslate = { route = Route.AiTranslate },
                 onAiRewrite = { route = Route.AiRewrite },
             )
-            Route.Calls -> CallsScreen(tab, { tab = it })
-            Route.Status -> StatusScreen(tab, { tab = it })
-            Route.Settings -> SettingsScreen(tab, { tab = it; route = Route.Chats }, { route = Route.Devices }, { checkUpdate(true) }, BuildConfig.VERSION_NAME)
             Route.Devices -> DevicesScreen(onBack = { route = Route.Settings })
             Route.Contact -> ContactScreen(onBack = { route = Route.Chats })
             Route.AiAssistant -> AiAssistantScreen(onBack = { route = Route.Chats })
@@ -151,6 +163,10 @@ private fun LinkwaveApp(startRoute: Route = Route.Welcome, startTab: Int = 0) {
             Route.AiRewrite -> AiRewriteScreen(onBack = { route = Route.Chats })
             Route.AiTranslate -> AiTranslateScreen(onBack = { route = Route.Chats })
             Route.AiTranscript -> AiTranscriptScreen(onBack = { route = Route.Chats })
+            // 这三条已归一为「聊天骨架 + Tab」，仅保留分支以保持 when 穷尽
+            Route.Calls -> CallsScreen(tab = 2, onTab = { })
+            Route.Status -> StatusScreen(tab = 1, onTab = { })
+            Route.Settings -> SettingsScreen(tab = 3, onTab = { }, onDevices = { route = Route.Devices }, onCheckUpdate = { checkUpdate(true) }, version = BuildConfig.VERSION_NAME)
         }
 
         // 更新弹窗

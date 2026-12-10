@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,7 +78,7 @@ fun ScreenScaffold(
         Column(Modifier.fillMaxSize()) {
             if (big) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -129,7 +130,7 @@ fun WelcomeScreen(onScan: () -> Unit, onCode: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         GlassPill("输入 6 位配对码", onCode, Modifier.fillMaxWidth())
         Text(
-            "版本 ${BuildConfig.VERSION_NAME} · iOS 26 Liquid Glass",
+            "版本 ${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.bodySmall,
             color = Lw.Secondary,
             modifier = Modifier.padding(vertical = 18.dp),
@@ -144,7 +145,7 @@ private fun FeatureCard(title: String, body: String, icon: ImageVector) {
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFEDEFF5)),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = Lw.Blue, modifier = Modifier.size(20.dp)) }
+            ) { Icon(icon, null, tint = Lw.IconTint, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Lw.Label)
@@ -465,7 +466,7 @@ fun ChatDetailScreen(onBack: () -> Unit, onAiTranslate: () -> Unit, onAiRewrite:
                 GlassIconButton(Icons.Outlined.AutoAwesome, "改写", onAiRewrite)
             }
         }
-        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text(
                     "今天 09:16", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary,
@@ -535,7 +536,7 @@ private fun BubbleRow(m: im.linkwave.app.data.Message) {
 @Composable
 fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
     ScreenScaffold(title = "通话", tabIndex = tab, onTab = onTab) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -552,7 +553,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("静音", "免提", "视频").forEach { SecondaryPill(it, {}, Modifier.weight(1f)) }
                             Box(
-                                Modifier.weight(1f).clip(RoundedCornerShape(Lw.RadiusPill.dp)).background(Lw.Red).padding(vertical = 12.dp),
+                                Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(Lw.RadiusPill.dp)).background(Lw.Red).clickable { }.padding(vertical = 12.dp),
                                 contentAlignment = Alignment.Center,
                             ) { Text("挂断", color = Color.White, style = MaterialTheme.typography.titleMedium) }
                         }
@@ -593,7 +594,7 @@ fun CallsScreen(tab: Int, onTab: (Int) -> Unit) {
 @Composable
 fun StatusScreen(tab: Int, onTab: (Int) -> Unit) {
     ScreenScaffold(title = "状态", tabIndex = tab, onTab = onTab) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -648,7 +649,7 @@ fun SettingsScreen(
     version: String,
 ) {
     ScreenScaffold(title = "设置", tabIndex = tab, onTab = onTab) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -658,7 +659,7 @@ fun SettingsScreen(
                         Column {
                             Text("张知夏", style = MaterialTheme.typography.titleLarge, color = Lw.Label)
                             Text("+86 138 0013 4200", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
-                            Text("保持热爱，随时连线", style = MaterialTheme.typography.bodySmall, color = Lw.Blue)
+                            Text("保持热爱，随时连线", style = MaterialTheme.typography.bodySmall, color = Lw.IconTint)
                         }
                     }
                 }
@@ -680,7 +681,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(14.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { }, horizontalArrangement = Arrangement.Center) {
                         Icon(Icons.Outlined.Delete, null, tint = Lw.Red, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("清除本地聊天记录", color = Lw.Red, style = MaterialTheme.typography.titleMedium)
@@ -698,7 +699,7 @@ private fun SettingRow(title: String, value: String?, icon: ImageVector, onClick
         Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = Lw.Blue, modifier = Modifier.size(20.dp))
+        Icon(icon, null, tint = Lw.IconTint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge, color = Lw.Label, modifier = Modifier.weight(1f))
         if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
@@ -713,7 +714,7 @@ fun DevicesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "已连接的设备", big = false, onBack = onBack)
-        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Spacer(Modifier.height(8.dp))
                 ContentCard(Modifier.fillMaxWidth()) {
@@ -759,7 +760,7 @@ fun ContactScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Lw.Bg)) {
         Spacer(Modifier.height(36.dp))
         GlassNavBar(title = "联系人资料", big = false, onBack = onBack)
-        LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(18.dp))

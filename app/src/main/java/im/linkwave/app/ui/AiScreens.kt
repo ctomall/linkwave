@@ -62,7 +62,7 @@ fun AiAssistantScreen(onBack: () -> Unit) {
                 ContentCard(Modifier.fillMaxWidth()) {
                     Column {
                         Row {
-                            Text("综合结论", style = MaterialTheme.typography.titleMedium, color = Lw.Blue, modifier = Modifier.weight(1f))
+                            Text("综合结论", style = MaterialTheme.typography.titleMedium, color = Lw.Label, modifier = Modifier.weight(1f))
                             Text("基于本地 3 处会话", style = MaterialTheme.typography.bodySmall, color = Lw.Secondary)
                         }
                         Spacer(Modifier.height(8.dp))

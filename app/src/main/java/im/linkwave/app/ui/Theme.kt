@@ -21,6 +21,7 @@ object Lw {
     val Tertiary = Color(0xFFB6BAC2)
     val Blue = Color(0xFF007AFF)
     val Red = Color(0xFFC9342D)
+    val IconTint = Color(0xFF6A6E76)
 
     val GlassFill = Color(0x3DFFFFFF)      // ~24% 白：真正的通透，背后内容可透出
     val GlassBorder = Color(0x66FFFFFF)    // 40% 白描边

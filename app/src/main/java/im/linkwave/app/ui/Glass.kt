@@ -1,5 +1,6 @@
 package im.linkwave.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,7 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,11 +56,25 @@ fun GlassSurface(
     val shape = RoundedCornerShape(radiusDp.dp)
     Box(
         modifier = modifier
-            .shadow(elevation = 16.dp, shape = shape, clip = false, ambientColor = Color(0x2E0B1225), spotColor = Color(0x2E0B1225))
+            .shadow(14.dp, shape, clip = false, ambientColor = Color(0x330B1225), spotColor = Color(0x330B1225))
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0x4DFFFFFF), Color(0x14FFFFFF))))
-            .background(Lw.GlassFill)
-            .border(1.dp, Lw.GlassBorder, shape),
+            // 单层渐变：顶部 18% → 底部 5%，不再叠加第二层实色
+            .background(Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x0DFFFFFF))))
+            // 渐变描边：上亮下暗，浅底上也能看见边界
+            .border(
+                BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0xB3FFFFFF), Color(0x24FFFFFF)))),
+                shape,
+            )
+            // 顶部 1px 镜面线（真实玻璃的边缘折射感）
+            .drawWithContent {
+                drawContent()
+                drawLine(
+                    color = Color(0xCCFFFFFF),
+                    start = Offset(0f, 0.5f),
+                    end = Offset(size.width, 0.5f),
+                    strokeWidth = 1f,
+                )
+            },
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -161,13 +179,18 @@ fun GlassNavBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                Icon(
-                    imageVector = Icons.Filled.ChevronLeft,
-                    contentDescription = "返回",
-                    tint = Lw.Blue,
-                    modifier = Modifier.size(28.dp).clickable { onBack() },
-                )
-                Spacer(Modifier.width(6.dp))
+                Box(
+                    modifier = Modifier.size(44.dp).clickable { onBack() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ChevronLeft,
+                        contentDescription = "返回",
+                        tint = Lw.Blue,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(2.dp))
             }
             Text(
                 text = title,
@@ -189,7 +212,12 @@ fun GlassTabBar(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Mod
         Triple("通话", Icons.Outlined.Call, 2),
         Triple("设置", Icons.Outlined.Settings, 3),
     )
-    GlassSurface(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    GlassSurface(
+        modifier = modifier
+            .navigationBarsPadding()
+            .fillMaxWidth()
+            .padding(start = 21.dp, end = 21.dp, top = 8.dp, bottom = 21.dp),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -243,7 +271,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.bodySmall,
         color = Lw.Secondary,
-        modifier = modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp),
     )
 }
 
